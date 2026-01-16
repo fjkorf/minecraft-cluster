@@ -1,58 +1,102 @@
 services:
   bungeecord:
-    hostname: bungeecord
+    image: itzg/mc-proxy
     container_name: bungeecord
+    hostname: bungeecord
     restart: unless-stopped
-    image: itzg/bungeecord
     environment:
-      TYPE: "VELOCITY"
-      BUNGEE_JAR_REVISION: "1"
-      CFG_MOTD: "The first minecraft server powered by ducks."
-      REPLACE_ENV_VARIABLES: "true"
-      ICON: "https://github.com/DuckHunt-discord/DHV4/blob/master/src/assets/Avatars/cartographer_duck_Calgeka.png?raw=true"
+      TYPE: "BUNGEECORD"
+      VERSION: "latest"
+      PLUGINS: |
+        https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/bungeecord
+        https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/bungee
+
       ENABLE_RCON: "true"
       RCON_PASSWORD: "minecraft"
       RCON_PORT: "25588"
-      PLUGINS: |
-         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/velocity
-         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity
+      
+      MEMORY: "1G"
+      
     ports:
-      - "25565:25577"
+      - "25565:25577"  
+      - "19132:19132/udp"  
     volumes:
-      - ./servers/proxy/server:/server
+      - proxy_data:/data
+      - ./bungee_config.yml:/server/config.yml
+      - ./geyser_config.yml:/server/plugins/Geyser-BungeeCord/config.yml
     networks:
-      - database
       - minecraft
+    depends_on:
+      mc_hub:
+        condition: service_healthy
+      mc_alpha:
+        condition: service_healthy
+      mc_beta:
+        condition: service_healthy
 
-  hub:
-    image: itzg/minecraft-server
+  mc_hub:
+    image: itzg/minecraft-server:java21
     tty: true
     stdin_open: true
     container_name: mc_hub
-    hostname: hub
+    hostname: mc_hub
     restart: unless-stopped
-    ports:
-      - "8123:8123"
     environment:
       EULA: "TRUE"
       TYPE: "PAPER"
-      # 1997 -> ProtocolLib
-      SPIGET_RESOURCES: "1997"
+      VERSION: "1.20.4"
+      MEMORY: "1G"
+      ONLINE_MODE: "false"  # MUST BE false with BungeeCord
+
+      # Network configuration
+      SERVER_PORT: "25566"
+      ENABLE_QUERY: "true"
+      QUERY_PORT: "25566"
+      ENABLE_RCON: "true"
+      RCON_PORT: "25575"
+      RCON_PASSWORD: "minecraft"
+      BROADCAST_RCON_TO_OPS: "true"
+      BROADCAST_CONSOLE_TO_OPS: "true"
+      NETWORK_COMPRESSION_THRESHOLD: "256"
+      
+      # BungeeCord configuration (CRITICAL)
+      BUNGEECORD: "true"  # This enables BungeeCord mode
+      PREVENT_PROXY_CONNECTIONS: "false"
+      
+      # Server settings
+      ENFORCE_SECURE_PROFILE: "false"
+      REQUIRE_RESOURCE_PACK: "false"
+      SPAWN_PROTECTION: "0"
+      SPAWN_NPCS: "true"
+      SPAWN_ANIMALS: "true"
+      SPAWN_MONSTERS: "false"  # Usually false for hub/lobby
+      GENERATE_STRUCTURES: "false"  # Usually false for hub/lobby
+      LEVEL_TYPE: "flat"  # Flat world for hub
+      MAX_TICK_TIME: "60000"
+      ENABLE_STATUS: "true"
+      SNOOPER_ENABLED: "false"
+      ENFORCE_WHITELIST: "false"
+      
+      # Plugin compatibility
       USE_AIKAR_FLAGS: "true"
-      MEMORY: "2G"
-      ONLINE_MODE: "FALSE"
-      PLUGINS: |
-         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
-         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+      
+      # Hub-specific settings
+      MOTD: "Hub Lobby - Welcome!"
+      SERVER_NAME: "Hub"
+      
     volumes:
-      # attach the relative directory 'data' to the container's /data path
-      - ./servers/hub:/data
+      - hub_data:/data
     networks:
-      - database
       - minecraft
+    healthcheck:
+      test: ["CMD", "mc-health", "localhost", "25566"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   mc_alpha:
-    image: itzg/minecraft-server
+    image: itzg/minecraft-server:java21
     tty: true
     stdin_open: true
     container_name: mc_alpha
@@ -61,23 +105,54 @@ services:
     environment:
       EULA: "TRUE"
       TYPE: "PAPER"
-      # 1997 -> ProtocolLib
-      SPIGET_RESOURCES: "1997"
+      VERSION: "1.20.4"
+      MEMORY: "1G"
+      ONLINE_MODE: "false"  # MUST BE false with BungeeCord
+      
+      # Network configuration
+      SERVER_PORT: "25567"
+      ENABLE_QUERY: "true"
+      QUERY_PORT: "25567"
+      ENABLE_RCON: "true"
+      RCON_PORT: "25575"
+      RCON_PASSWORD: "minecraft"
+      BROADCAST_RCON_TO_OPS: "true"
+      BROADCAST_CONSOLE_TO_OPS: "true"
+      NETWORK_COMPRESSION_THRESHOLD: "256"
+      
+      # BungeeCord configuration (CRITICAL)
+      BUNGEECORD: "true"  # This enables BungeeCord mode
+      PREVENT_PROXY_CONNECTIONS: "false"
+      
+      # Server settings
+      ENFORCE_SECURE_PROFILE: "false"
+      REQUIRE_RESOURCE_PACK: "false"
+      SPAWN_PROTECTION: "0"
+      SPAWN_NPCS: "true"
+      SPAWN_ANIMALS: "true"
+      SPAWN_MONSTERS: "true"
+      GENERATE_STRUCTURES: "true"
+      MAX_TICK_TIME: "60000"
+      ENABLE_STATUS: "true"
+      SNOOPER_ENABLED: "false"
+      ENFORCE_WHITELIST: "false"
+      
+      # Plugin compatibility
       USE_AIKAR_FLAGS: "true"
-      MEMORY: "2G"
-      ONLINE_MODE: "FALSE"
-      PLUGINS: |
-         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
-         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+      
     volumes:
-      # attach the relative directory 'data' to the container's /data path
-      - ./servers/alpha:/data
+      - alpha_data:/data
     networks:
-      - database
       - minecraft
+    healthcheck:
+      test: ["CMD", "mc-health", "localhost", "25567"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   mc_beta:
-    image: itzg/minecraft-server
+    image: itzg/minecraft-server:java21
     tty: true
     stdin_open: true
     container_name: mc_beta
@@ -86,24 +161,63 @@ services:
     environment:
       EULA: "TRUE"
       TYPE: "PAPER"
-      # 1997 -> ProtocolLib
-      SPIGET_RESOURCES: "1997"
+      VERSION: "1.20.4"
+      MEMORY: "1G"
+      ONLINE_MODE: "false"  # MUST BE false with BungeeCord
+      
+      # Network configuration
+      SERVER_PORT: "25568"
+      ENABLE_QUERY: "true"
+      QUERY_PORT: "25568"
+      ENABLE_RCON: "true"
+      RCON_PORT: "25575"
+      RCON_PASSWORD: "minecraft"
+      BROADCAST_RCON_TO_OPS: "true"
+      BROADCAST_CONSOLE_TO_OPS: "true"
+      NETWORK_COMPRESSION_THRESHOLD: "256"
+      
+      # BungeeCord configuration (CRITICAL)
+      BUNGEECORD: "true"  # This enables BungeeCord mode
+      PREVENT_PROXY_CONNECTIONS: "false"
+      
+      # Server settings
+      ENFORCE_SECURE_PROFILE: "false"
+      REQUIRE_RESOURCE_PACK: "false"
+      SPAWN_PROTECTION: "0"
+      SPAWN_NPCS: "true"
+      SPAWN_ANIMALS: "true"
+      SPAWN_MONSTERS: "true"
+      GENERATE_STRUCTURES: "true"
+      MAX_TICK_TIME: "60000"
+      ENABLE_STATUS: "true"
+      SNOOPER_ENABLED: "false"
+      ENFORCE_WHITELIST: "false"
+      
+      # Plugin compatibility
       USE_AIKAR_FLAGS: "true"
-      MEMORY: "2G"
-      ONLINE_MODE: "FALSE"
-      PLUGINS: |
-         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
-         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+      
     volumes:
-      # attach the relative directory 'data' to the container's /data path
-      - ./servers/mcplugins/data:/data
+      - beta_data:/data
     networks:
-      - database
       - minecraft
-
-
+    healthcheck:
+      test: ["CMD", "mc-health", "localhost", "25567"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
 networks:
   minecraft:
-  database:
+    driver: bridge
+    name: minecraft
 
+volumes:
+  proxy_data:
+    name: mc_proxy_data
+  hub_data:
+    name: mc_hub_data
+  alpha_data:
+    name: mc_alpha_data
+  beta_data:
+    name: mc_beta_data

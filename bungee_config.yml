@@ -1,0 +1,69 @@
+disabled_commands:
+- disabledcommandhere
+player_limit: -1
+reject_transfers: false
+connection_throttle: 4000
+connection_throttle_limit: 3
+prevent_proxy_connections: false
+priorities:
+- mc_hub
+network_compression_threshold: 265
+remote_ping_timeout: 5000
+remote_ping_cache: -1
+online_mode: false
+forge_support: false
+max_packets_per_second: 4096
+max_packets_data_per_second: 33554432
+ip_forward: true
+log_commands: false
+log_pings: true
+stats: 15d09e46-3bd5-407e-a7fd-0778729f87e2
+groups:
+  md_5:
+  - admin
+servers:
+  mc_hub:
+    motd: Hub Lobby
+    address: mc_hub:25566
+    restricted: false
+  mc_alpha:
+    motd: Alpha World
+    address: mc_alpha:25567
+    restricted: false
+  mc_beta:
+    motd: Beta World
+    address: mc_beta:25568
+    restricted: false
+permissions:
+  default:
+  - bungeecord.command.server
+  - bungeecord.command.list
+  admin:
+  - bungeecord.command.alert
+  - bungeecord.command.alertraw
+  - bungeecord.command.end
+  - bungeecord.command.ip
+  - bungeecord.command.reload
+  - bungeecord.command.kick
+  - bungeecord.command.send
+  - bungeecord.command.find
+  - bungeecord.command.perms
+listeners:
+- query_port: 25577
+  motd: Dash into adventure and unleash your imagination
+  host: 0.0.0.0:25577
+  max_players: 50
+  force_default_server: true
+  tab_size: 60
+  tab_list: GLOBAL_PING
+  bind_local_address: true
+  ping_passthrough: false
+  query_enabled: false
+  proxy_protocol: false
+  forced_hosts:
+    pvp.md-5.net: mc_hub
+  priorities:
+  - mc_hub
+enforce_secure_profile: false
+server_connect_timeout: 5000
+timeout: 30000
