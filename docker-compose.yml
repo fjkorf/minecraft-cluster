@@ -1,0 +1,109 @@
+services:
+  bungeecord:
+    hostname: bungeecord
+    container_name: bungeecord
+    restart: unless-stopped
+    image: itzg/bungeecord
+    environment:
+      TYPE: "VELOCITY"
+      BUNGEE_JAR_REVISION: "1"
+      CFG_MOTD: "The first minecraft server powered by ducks."
+      REPLACE_ENV_VARIABLES: "true"
+      ICON: "https://github.com/DuckHunt-discord/DHV4/blob/master/src/assets/Avatars/cartographer_duck_Calgeka.png?raw=true"
+      ENABLE_RCON: "true"
+      RCON_PASSWORD: "minecraft"
+      RCON_PORT: "25588"
+      PLUGINS: |
+         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/velocity
+         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity
+    ports:
+      - "25565:25577"
+    volumes:
+      - ./servers/proxy/server:/server
+    networks:
+      - database
+      - minecraft
+
+  hub:
+    image: itzg/minecraft-server
+    tty: true
+    stdin_open: true
+    container_name: mc_hub
+    hostname: hub
+    restart: unless-stopped
+    ports:
+      - "8123:8123"
+    environment:
+      EULA: "TRUE"
+      TYPE: "PAPER"
+      # 1997 -> ProtocolLib
+      SPIGET_RESOURCES: "1997"
+      USE_AIKAR_FLAGS: "true"
+      MEMORY: "2G"
+      ONLINE_MODE: "FALSE"
+      PLUGINS: |
+         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
+         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+    volumes:
+      # attach the relative directory 'data' to the container's /data path
+      - ./servers/hub:/data
+    networks:
+      - database
+      - minecraft
+
+  mc_alpha:
+    image: itzg/minecraft-server
+    tty: true
+    stdin_open: true
+    container_name: mc_alpha
+    hostname: mc_alpha
+    restart: unless-stopped
+    environment:
+      EULA: "TRUE"
+      TYPE: "PAPER"
+      # 1997 -> ProtocolLib
+      SPIGET_RESOURCES: "1997"
+      USE_AIKAR_FLAGS: "true"
+      MEMORY: "2G"
+      ONLINE_MODE: "FALSE"
+      PLUGINS: |
+         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
+         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+    volumes:
+      # attach the relative directory 'data' to the container's /data path
+      - ./servers/alpha:/data
+    networks:
+      - database
+      - minecraft
+
+  mc_beta:
+    image: itzg/minecraft-server
+    tty: true
+    stdin_open: true
+    container_name: mc_beta
+    hostname: mc_beta
+    restart: unless-stopped
+    environment:
+      EULA: "TRUE"
+      TYPE: "PAPER"
+      # 1997 -> ProtocolLib
+      SPIGET_RESOURCES: "1997"
+      USE_AIKAR_FLAGS: "true"
+      MEMORY: "2G"
+      ONLINE_MODE: "FALSE"
+      PLUGINS: |
+         https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
+         https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
+    volumes:
+      # attach the relative directory 'data' to the container's /data path
+      - ./servers/mcplugins/data:/data
+    networks:
+      - database
+      - minecraft
+
+
+
+networks:
+  minecraft:
+  database:
+
